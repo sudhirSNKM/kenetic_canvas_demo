@@ -5,14 +5,19 @@ import { Header } from '@/components/header';
 import { KineticCanvas } from '@/components/kinetic-canvas';
 import { ScrollContent } from '@/components/scroll-content';
 import { isWebGLAvailable } from '@/lib/three-utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function Home() {
   const [webGLSupported, setWebGLSupported] = useState<boolean | undefined>(undefined);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     setWebGLSupported(isWebGLAvailable());
   }, []);
   
+  const mouseMovementIntensity = isMobile ? 0.05 : 0.2;
+  const proximityGlowIntensity = isMobile ? 0.8 : 1.5;
+
   return (
     <main>
       <Header />
@@ -25,8 +30,8 @@ export default function Home() {
       {webGLSupported === true && (
         <>
           <KineticCanvas 
-            mouseMovementIntensity={0.2}
-            proximityGlowIntensity={1.5}
+            mouseMovementIntensity={mouseMovementIntensity}
+            proximityGlowIntensity={proximityGlowIntensity}
           />
           <ScrollContent />
         </>

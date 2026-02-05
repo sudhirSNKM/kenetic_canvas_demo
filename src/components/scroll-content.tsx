@@ -82,7 +82,7 @@ export function ScrollContent() {
             <div
                 key={section.id}
                 id={section.id}
-                className="h-screen w-full flex items-center justify-start pl-8 sm:pl-16 md:pl-24"
+                className="h-screen w-full flex items-center justify-center sm:justify-start px-8 sm:pl-16 md:pl-24"
             >
                 <GlassmorphismPanel title={section.title} content={section.content} />
             </div>

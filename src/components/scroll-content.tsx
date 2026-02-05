@@ -2,6 +2,7 @@
 
 import { Hero } from './hero';
 import { Promotion } from './promotion';
+import { ContactForm } from './contact-form';
 
 const scrollSectionsData = [
   {
@@ -86,6 +87,11 @@ export function ScrollContent() {
                 <GlassmorphismPanel title={section.title} content={section.content} />
             </div>
         ))}
+        <div className="h-screen w-full flex items-center justify-center text-center">
+            <div className="scroll-section opacity-0">
+                <ContactForm />
+            </div>
+        </div>
         <div className="h-screen w-full flex items-center justify-center text-center">
             <div className="scroll-section opacity-0">
                 <Promotion />

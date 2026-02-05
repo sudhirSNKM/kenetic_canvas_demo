@@ -131,6 +131,13 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     tl.to(object.rotation, { y: Math.PI * 2, duration: duration }, startTime + duration * 9);
     tl.to(camera.position, { z: 6, duration: duration }, startTime + duration * 9);
 
+    // 11. Get in Touch
+    tl.to(object.scale, { x: 0.6, y: 0.6, z: 0.6, duration: duration }, startTime + duration * 10);
+    tl.to(camera.position, { z: 10, duration: duration }, startTime + duration * 10);
+    
+    // 12. Promotion
+    tl.to(material, { opacity: 0, duration: duration }, startTime + duration * 11);
+
 
     // Animate Text Overlays
     gsap.utils.toArray('.scroll-section').forEach((section) => {

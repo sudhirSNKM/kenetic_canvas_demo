@@ -1,0 +1,189 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface KineticCanvasProps {
+  mouseMovementIntensity: number;
+  proximityGlowIntensity: number;
+}
+
+export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }: KineticCanvasProps) {
+  const mountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mountRef.current) return;
+
+    const currentMount = mountRef.current;
+
+    // Scene
+    const scene = new THREE.Scene();
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(75, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
+    camera.position.z = 5;
+    scene.add(camera);
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    currentMount.appendChild(renderer.domElement);
+    
+    // 3D Object
+    const geometry = new THREE.TorusKnotGeometry(1, 0.4, 200, 32);
+    const material = new THREE.MeshStandardMaterial({ 
+      color: 0xffffff, 
+      metalness: 0.8,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0,
+    });
+    const object = new THREE.Mesh(geometry, material);
+    scene.add(object);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0x4B0082, 0.5);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0x8F00FF, 2);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
+
+    const proximityLight = new THREE.PointLight(0x8F00FF, 0, 10);
+    scene.add(proximityLight);
+    
+    // Parallax background particles
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCnt = 5000;
+    const posArray = new Float32Array(particlesCnt * 3);
+    for(let i = 0; i < particlesCnt * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 20;
+    }
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.005,
+        color: 0x8F00FF,
+    });
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    // Mouse interaction
+    const mouse = new THREE.Vector2();
+    const onMouseMove = (event: MouseEvent) => {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    };
+    window.addEventListener('mousemove', onMouseMove);
+
+    // Scroll Story Animation
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".scroll-container",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1,
+      },
+    });
+
+    // 1. Reveal
+    tl.to(material, { opacity: 1, duration: 1 }, 0);
+    tl.to(camera.position, { z: 3, duration: 1 }, 0);
+    
+    // 2. Exploration
+    tl.to(object.rotation, { y: Math.PI * 2, x: Math.PI * 0.5, duration: 2 }, 1);
+    tl.to(directionalLight.position, { x: -5, y: -5, duration: 2 }, 1);
+
+    // 3. Transformation
+    tl.to(object.scale, { x: 1.5, y: 1.5, z: 0.5, duration: 2 }, 3);
+    
+    // 4. Meaning (Camera Circle)
+    const cameraGroup = new THREE.Group();
+    scene.add(cameraGroup);
+    cameraGroup.add(camera);
+    tl.to(cameraGroup.rotation, { y: Math.PI * 2, duration: 4 }, 5);
+    
+    // 5. Final Scene
+    tl.to(object.scale, { x: 1, y: 1, z: 1, duration: 2 }, 8);
+    tl.to(camera.position, { z: 6, duration: 2 }, 8);
+
+    // Animate Text Overlays
+    gsap.utils.toArray('.scroll-section').forEach((section, i) => {
+      const el = section as HTMLElement;
+      gsap.fromTo(el, { autoAlpha: 0, y: 50 }, {
+        autoAlpha: 1, y: 0, duration: 1,
+        scrollTrigger: {
+          trigger: el,
+          start: "top 75%",
+          end: "bottom 25%",
+          toggleActions: "play none none reverse",
+        }
+      });
+    });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    let isIdle = true;
+    let idleTimer: NodeJS.Timeout;
+
+    ScrollTrigger.addEventListener("scrollStart", () => {
+        isIdle = false;
+        clearTimeout(idleTimer);
+    });
+
+    ScrollTrigger.addEventListener("scrollEnd", () => {
+        idleTimer = setTimeout(() => { isIdle = true; }, 300);
+    });
+    
+    const animate = () => {
+      const elapsedTime = clock.getElapsedTime();
+
+      if (isIdle) {
+        object.rotation.y += 0.001 * Math.sin(elapsedTime * 0.5);
+        object.rotation.x += 0.001 * Math.cos(elapsedTime * 0.5);
+      }
+      
+      // Mouse interactions
+      object.rotation.y += (mouse.x * mouseMovementIntensity - object.rotation.y) * 0.02;
+      object.rotation.x += (-mouse.y * mouseMovementIntensity - object.rotation.x) * 0.02;
+
+      proximityLight.position.set(mouse.x * 3, mouse.y * 3, 2);
+      const distance = proximityLight.position.distanceTo(object.position);
+      proximityLight.intensity = gsap.utils.clamp(0, 5, (1 / (distance + 0.1)) * proximityGlowIntensity);
+      
+      // Parallax for particles
+      particlesMesh.rotation.y = elapsedTime * 0.01;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    };
+    animate();
+
+    // Handle resize
+    const onResize = () => {
+      camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    };
+    window.addEventListener('resize', onResize);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('mousemove', onMouseMove);
+      ScrollTrigger.getAll().forEach(st => st.kill());
+      tl.kill();
+      currentMount.removeChild(renderer.domElement);
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+    };
+  }, [mouseMovementIntensity, proximityGlowIntensity]);
+
+  return <div ref={mountRef} className="fixed top-0 left-0 w-full h-screen -z-10" />;
+}

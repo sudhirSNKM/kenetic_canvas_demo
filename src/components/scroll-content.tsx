@@ -1,6 +1,7 @@
 'use client';
 
 import { Hero } from './hero';
+import { Promotion } from './promotion';
 
 const scrollSectionsData = [
   {
@@ -43,7 +44,7 @@ const scrollSectionsData = [
     id: 'connection',
     title: 'Chapter VII: The Connection',
     content:
-      "Look closer. The surface now mirrors a faint constellation, connecting points of light that represent shared ideas. It's no longer just an object, but a node in a larger network, a testament to the power of connection and shared experience.",
+      "Look closer. The surface now mirrors a faint constellation, connecting points of light that represent shared ideas. It's no longer just an object, a but a node in a larger network, a testament to the power of connection and shared experience.",
   },
   {
     id: 'expansion',
@@ -85,6 +86,11 @@ export function ScrollContent() {
                 <GlassmorphismPanel title={section.title} content={section.content} />
             </div>
         ))}
+        <div className="h-screen w-full flex items-center justify-center text-center">
+            <div className="scroll-section opacity-0">
+                <Promotion />
+            </div>
+        </div>
     </div>
   );
 }

@@ -2,24 +2,29 @@
 
 const scrollSectionsData = [
   {
-    title: 'Section 1: The Reveal',
-    content: 'A new dimension unfolds. The object slowly materializes from the void, a beacon of possibility in the digital expanse. Its form is nascent, its purpose yet unknown.',
+    title: 'Chapter I: The Genesis',
+    content:
+      'From the silent depths of the digital cosmos, a form emerges. It is a whisper of potential, slowly taking shape as you begin your journey. This is the genesis of an idea, a complex structure born from a single point of interaction. Its surface glimmers, inviting you to come closer and uncover the story held within its geometry.',
   },
   {
-    title: 'Section 2: Exploration',
-    content: 'As you navigate deeper, the object responds. Every scroll is a conversation, revealing new facets and intricate details. Light and shadow dance across its surface, hinting at the complexity within.',
+    title: 'Chapter II: The Dialogue',
+    content:
+      'Your scroll becomes a language. With each turn, you converse with the object, guiding its rotation and exploring its hidden facets. Light bends to your will, revealing intricate patterns and textures that were previously unseen. This is a dance of discovery, a partnership between you and the digital form, where every movement brings new understanding.',
   },
   {
-    title: 'Section 3: Transformation',
-    content: 'The structure shifts. What was once solid becomes fluid, morphing into a new state of being. This is the heart of creation, where form follows not function, but imagination.',
+    title: 'Chapter III: The Metamorphosis',
+    content:
+      'The journey inward triggers a profound change. The object you knew begins to deconstruct, its solid form dissolving into a constellation of parts. It is a moment of controlled chaos, a beautiful breakdown that precedes a new creation. This transformation represents the power of perspective, showing how a single entity can become something entirely new when viewed from a different angle.',
   },
   {
-    title: 'Section 4: Meaning',
-    content: 'Observe from all angles as the camera orbits. The text overlays provide context, connecting the abstract form to concrete ideas. Each word is a key, unlocking a deeper understanding.',
+    title: 'Chapter IV: The Unveiling',
+    content:
+      "As the camera pans, fragments of meaning appear, suspended in space. These are not just words, but anchors of context that illuminate the object's purpose. The abstract is made concrete. The pieces begin to reassemble, guided by an invisible logic, forming a structure that is both familiar and foreign, a puzzle solving itself before your eyes.",
   },
   {
-    title: 'Section 5: Final Scene',
-    content: 'The journey culminates. The object settles into its final, perfected form, a testament to the creative process. The camera pulls back, revealing the full picture in a moment of clarity and awe.',
+    title: 'Chapter V: The Synthesis',
+    content:
+      'The final form is achieved. It is a synthesis of all that came before—chaos and order, simplicity and complexity, your interaction and its response. The camera pulls back, offering a moment of clarity and revealing the object in its full, majestic context. The journey is complete, but the impression remains, a testament to the power of interactive storytelling.',
   },
 ];
 

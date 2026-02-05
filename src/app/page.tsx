@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Suspense, useState, useMemo } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { ScrollContent } from '@/components/scroll-content';
 import { InteractionRefinement } from '@/components/interaction-refinement';
 import { PerformanceMonitor } from '@/components/performance-monitor';
@@ -31,7 +31,15 @@ export default function Home() {
     proximityGlow: 1.5,
   });
 
-  const webGLSupported = useMemo(() => isWebGLAvailable(), []);
+  const [webGLSupported, setWebGLSupported] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setWebGLSupported(isWebGLAvailable());
+  }, []);
+
+  if (webGLSupported === null) {
+    return <div className="fixed inset-0 bg-background flex items-center justify-center text-foreground"><p>Checking browser capabilities...</p></div>;
+  }
 
   return (
     <main className="relative bg-background text-foreground">

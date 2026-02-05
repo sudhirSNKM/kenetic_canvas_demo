@@ -1,5 +1,7 @@
 'use client';
 
+import { Hero } from './hero';
+
 const scrollSectionsData = [
   {
     id: 'genesis',
@@ -73,6 +75,7 @@ const GlassmorphismPanel = ({ title, content }: { title: string; content: string
 export function ScrollContent() {
   return (
     <div className="scroll-container relative w-full">
+        <Hero />
         {scrollSectionsData.map((section) => (
             <div
                 key={section.id}

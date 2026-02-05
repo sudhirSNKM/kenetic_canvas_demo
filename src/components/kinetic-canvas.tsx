@@ -47,14 +47,14 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     scene.add(object);
 
     // Lights
-    const ambientLight = new THREE.AmbientLight(0x4B0082, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffbf00, 0.5); // Gold light
     scene.add(ambientLight);
 
-    const directionalLight = new THREE.DirectionalLight(0x8F00FF, 2);
+    const directionalLight = new THREE.DirectionalLight(0xffd700, 2); // Gold light
     directionalLight.position.set(5, 5, 5);
     scene.add(directionalLight);
 
-    const proximityLight = new THREE.PointLight(0x8F00FF, 0, 10);
+    const proximityLight = new THREE.PointLight(0xffd700, 0, 10); // Gold light
     scene.add(proximityLight);
     
     // Parallax background particles
@@ -67,7 +67,7 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
     const particlesMaterial = new THREE.PointsMaterial({
         size: 0.005,
-        color: 0x8F00FF,
+        color: 0xffd700, // Gold particles
     });
     const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particlesMesh);
@@ -91,44 +91,45 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     });
     
     const duration = 1;
+    const startTime = 1; // Start animations after hero section
 
     // 1. Reveal
-    tl.to(material, { opacity: 1, duration: duration }, 0);
-    tl.to(camera.position, { z: 3.5, duration: duration }, 0);
+    tl.to(material, { opacity: 1, duration: duration }, startTime);
+    tl.to(camera.position, { z: 3.5, duration: duration }, startTime);
     
     // 2. Exploration
-    tl.to(object.rotation, { y: Math.PI * 0.5, x: Math.PI * 0.25, duration: duration }, duration * 1);
+    tl.to(object.rotation, { y: Math.PI * 0.5, x: Math.PI * 0.25, duration: duration }, startTime + duration * 1);
     
     // 3. Transformation
-    tl.to(object.scale, { x: 1.5, y: 1.5, z: 0.5, duration: duration }, duration * 2);
+    tl.to(object.scale, { x: 1.5, y: 1.5, z: 0.5, duration: duration }, startTime + duration * 2);
     
     // 4. Meaning (Camera Circle)
     const cameraGroup = new THREE.Group();
     scene.add(cameraGroup);
     cameraGroup.add(camera);
-    tl.to(cameraGroup.rotation, { y: Math.PI * 0.5, duration: duration }, duration * 3);
+    tl.to(cameraGroup.rotation, { y: Math.PI * 0.5, duration: duration }, startTime + duration * 3);
 
     // 5. Synthesis
-    tl.to(object.scale, { x: 1, y: 1, z: 1, duration: duration }, duration * 4);
-    tl.to(material, { metalness: 0.2, roughness: 0.8, duration: duration}, duration * 4);
+    tl.to(object.scale, { x: 1, y: 1, z: 1, duration: duration }, startTime + duration * 4);
+    tl.to(material, { metalness: 0.2, roughness: 0.8, duration: duration}, startTime + duration * 4);
 
     // 6. The Echo
-    tl.to(cameraGroup.rotation, { y: Math.PI, duration: duration }, duration * 5);
+    tl.to(cameraGroup.rotation, { y: Math.PI, duration: duration }, startTime + duration * 5);
 
     // 7. The Connection
-    tl.to(object.rotation, { y: Math.PI, x: -Math.PI * 0.25, duration: duration }, duration * 6);
+    tl.to(object.rotation, { y: Math.PI, x: -Math.PI * 0.25, duration: duration }, startTime + duration * 6);
 
     // 8. The Expansion
-    tl.to(object.scale, { x: 1.8, y: 1.8, z: 1.8, duration: duration }, duration * 7);
-    tl.to(camera.position, { z: 8, duration: duration }, duration * 7);
+    tl.to(object.scale, { x: 1.8, y: 1.8, z: 1.8, duration: duration }, startTime + duration * 7);
+    tl.to(camera.position, { z: 8, duration: duration }, startTime + duration * 7);
     
     // 9. The Legacy
-    tl.to(object.scale, { x: 0.8, y: 0.8, z: 0.8, duration: duration }, duration * 8);
-    tl.to(cameraGroup.rotation, { y: Math.PI * 1.5, duration: duration }, duration * 8);
+    tl.to(object.scale, { x: 0.8, y: 0.8, z: 0.8, duration: duration }, startTime + duration * 8);
+    tl.to(cameraGroup.rotation, { y: Math.PI * 1.5, duration: duration }, startTime + duration * 8);
 
     // 10. The Horizon
-    tl.to(object.rotation, { y: Math.PI * 2, duration: duration }, duration * 9);
-    tl.to(camera.position, { z: 6, duration: duration }, duration * 9);
+    tl.to(object.rotation, { y: Math.PI * 2, duration: duration }, startTime + duration * 9);
+    tl.to(camera.position, { z: 6, duration: duration }, startTime + duration * 9);
 
 
     // Animate Text Overlays

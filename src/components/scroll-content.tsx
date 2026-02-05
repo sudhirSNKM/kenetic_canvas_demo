@@ -37,16 +37,15 @@ const GlassmorphismPanel = ({ title, content }: { title: string; content: string
 
 export function ScrollContent() {
   return (
-    <div className="scroll-container relative w-full" style={{ height: '500vh' }}>
-      <div className="sticky top-0 left-0 flex h-screen w-full items-center justify-start">
-        <div className="flex flex-col gap-8 ml-8 sm:ml-16 md:ml-24">
-          {scrollSectionsData.map((section, index) => (
-             <div key={index} style={{minHeight: '100vh', display: 'flex', alignItems: 'center'}}>
+    <div className="scroll-container relative w-full">
+        {scrollSectionsData.map((section, index) => (
+            <div
+                key={index}
+                className="h-screen w-full flex items-center justify-start pl-8 sm:pl-16 md:pl-24"
+            >
                 <GlassmorphismPanel title={section.title} content={section.content} />
             </div>
-          ))}
-        </div>
-      </div>
+        ))}
     </div>
   );
 }

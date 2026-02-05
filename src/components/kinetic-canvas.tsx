@@ -86,33 +86,53 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
         trigger: ".scroll-container",
         start: "top top",
         end: "bottom bottom",
-        scrub: 1,
+        scrub: 1.5,
       },
     });
+    
+    const duration = 1;
 
     // 1. Reveal
-    tl.to(material, { opacity: 1, duration: 1 }, 0);
-    tl.to(camera.position, { z: 3, duration: 1 }, 0);
+    tl.to(material, { opacity: 1, duration: duration }, 0);
+    tl.to(camera.position, { z: 3.5, duration: duration }, 0);
     
     // 2. Exploration
-    tl.to(object.rotation, { y: Math.PI * 2, x: Math.PI * 0.5, duration: 2 }, 1);
-    tl.to(directionalLight.position, { x: -5, y: -5, duration: 2 }, 1);
-
+    tl.to(object.rotation, { y: Math.PI * 0.5, x: Math.PI * 0.25, duration: duration }, duration * 1);
+    
     // 3. Transformation
-    tl.to(object.scale, { x: 1.5, y: 1.5, z: 0.5, duration: 2 }, 3);
+    tl.to(object.scale, { x: 1.5, y: 1.5, z: 0.5, duration: duration }, duration * 2);
     
     // 4. Meaning (Camera Circle)
     const cameraGroup = new THREE.Group();
     scene.add(cameraGroup);
     cameraGroup.add(camera);
-    tl.to(cameraGroup.rotation, { y: Math.PI * 2, duration: 4 }, 5);
+    tl.to(cameraGroup.rotation, { y: Math.PI * 0.5, duration: duration }, duration * 3);
+
+    // 5. Synthesis
+    tl.to(object.scale, { x: 1, y: 1, z: 1, duration: duration }, duration * 4);
+    tl.to(material, { metalness: 0.2, roughness: 0.8, duration: duration}, duration * 4);
+
+    // 6. The Echo
+    tl.to(cameraGroup.rotation, { y: Math.PI, duration: duration }, duration * 5);
+
+    // 7. The Connection
+    tl.to(object.rotation, { y: Math.PI, x: -Math.PI * 0.25, duration: duration }, duration * 6);
+
+    // 8. The Expansion
+    tl.to(object.scale, { x: 1.8, y: 1.8, z: 1.8, duration: duration }, duration * 7);
+    tl.to(camera.position, { z: 8, duration: duration }, duration * 7);
     
-    // 5. Final Scene
-    tl.to(object.scale, { x: 1, y: 1, z: 1, duration: 2 }, 8);
-    tl.to(camera.position, { z: 6, duration: 2 }, 8);
+    // 9. The Legacy
+    tl.to(object.scale, { x: 0.8, y: 0.8, z: 0.8, duration: duration }, duration * 8);
+    tl.to(cameraGroup.rotation, { y: Math.PI * 1.5, duration: duration }, duration * 8);
+
+    // 10. The Horizon
+    tl.to(object.rotation, { y: Math.PI * 2, duration: duration }, duration * 9);
+    tl.to(camera.position, { z: 6, duration: duration }, duration * 9);
+
 
     // Animate Text Overlays
-    gsap.utils.toArray('.scroll-section').forEach((section, i) => {
+    gsap.utils.toArray('.scroll-section').forEach((section) => {
       const el = section as HTMLElement;
       gsap.fromTo(el, { autoAlpha: 0, y: 50 }, {
         autoAlpha: 1, y: 0, duration: 1,
@@ -128,16 +148,15 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     // Animation Loop
     const clock = new THREE.Clock();
     let isIdle = true;
-    let idleTimer: NodeJS.Timeout;
+    let idleTimer: number;
 
-    ScrollTrigger.addEventListener("scrollStart", () => {
+    const scrollListener = () => {
         isIdle = false;
         clearTimeout(idleTimer);
-    });
+        idleTimer = window.setTimeout(() => { isIdle = true; }, 300);
+    };
 
-    ScrollTrigger.addEventListener("scrollEnd", () => {
-        idleTimer = setTimeout(() => { isIdle = true; }, 300);
-    });
+    window.addEventListener('scroll', scrollListener);
     
     const animate = () => {
       const elapsedTime = clock.getElapsedTime();
@@ -148,12 +167,15 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
       }
       
       // Mouse interactions
-      object.rotation.y += (mouse.x * mouseMovementIntensity - object.rotation.y) * 0.02;
-      object.rotation.x += (-mouse.y * mouseMovementIntensity - object.rotation.x) * 0.02;
+      const targetRotationY = object.rotation.y + (mouse.x * mouseMovementIntensity - object.rotation.y) * 0.05;
+      const targetRotationX = object.rotation.x + (-mouse.y * mouseMovementIntensity - object.rotation.x) * 0.05;
+      object.rotation.y = targetRotationY;
+      object.rotation.x = targetRotationX;
 
       proximityLight.position.set(mouse.x * 3, mouse.y * 3, 2);
       const distance = proximityLight.position.distanceTo(object.position);
-      proximityLight.intensity = gsap.utils.clamp(0, 5, (1 / (distance + 0.1)) * proximityGlowIntensity);
+      const targetIntensity = gsap.utils.clamp(0, 5, (1 / (distance + 0.1)) * proximityGlowIntensity);
+      proximityLight.intensity = gsap.utils.interpolate(proximityLight.intensity, targetIntensity, 0.1);
       
       // Parallax for particles
       particlesMesh.rotation.y = elapsedTime * 0.01;
@@ -176,11 +198,17 @@ export function KineticCanvas({ mouseMovementIntensity, proximityGlowIntensity }
     return () => {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('scroll', scrollListener);
+      clearTimeout(idleTimer);
       ScrollTrigger.getAll().forEach(st => st.kill());
       tl.kill();
-      currentMount.removeChild(renderer.domElement);
+      if (currentMount && renderer.domElement) {
+        currentMount.removeChild(renderer.domElement);
+      }
       geometry.dispose();
       material.dispose();
+      particlesGeometry.dispose();
+      particlesMaterial.dispose();
       renderer.dispose();
     };
   }, [mouseMovementIntensity, proximityGlowIntensity]);
